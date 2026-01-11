@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formal Proof Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1e1e1e;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .message {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            max-width: 70%;
+        }
+        .message.user {
+            background-color: #007bff;
+            align-self: flex-end;
+            text-align: right;
+        }
+        .message.system {
+            background-color: #333;
+            align-self: flex-start;
+        }
+        .input-container {
+            display: flex;
+            padding: 10px;
+            background-color: #2a2a2a;
+        }
+        #user-input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #444;
+            color: #fff;
+        }
+        button {
+            padding: 10px 15px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: #fff;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container" id="chat-container">
+        <div class="message system">Welcome to the Formal Proof Chatbot! Type 'help' for commands.</div>
+    </div>
+    <div class="input-container">
+        <input type="text" id="user-input" placeholder="Type a command...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+        let KB = []; // Knowledge Base: array of {statement, derivedFrom}
+
+        // Check if fact exists in KB
+        function exists(stmt) {
+            return KB.some(f => f.statement === stmt);
+        }
+
+        // [All the rule functions from before: modusPonens, modusTollens, etc. – they are the same, so I'm not repeating them here for brevity, but include them in your file]
+
+        // Run Inference Engine
+        function runInference() {
+            let changed = true;
+            let iterations = 0;
+            const MAX_ITER = 300;
+            while (changed && iterations < MAX_ITER) {
+                changed = false;
+                changed |= modusPonens();
+                changed |= modusTollens();
+                changed |= hypotheticalSyllogism();
+                changed |= disjunctiveSyllogism();
+                changed |= conjunction();
+                changed |= simplification();
+                changed |= addition();
+                changed |= doubleNegation();
+                changed |= deMorgan1();
+                changed |= deMorgan2();
+                changed |= resolution();
+                changed |= constructiveDilemma();
+                changed |= exportation();
+                changed |= materialImplication();
+                changed |= simplificationOr();
+                changed |= transposition();
+                changed |= association();
+                changed |= distribution();
+                changed |= absorption();
+                iterations++;
+            }
+        }
+
+        // Display KB
+        function displayKB() {
+            let output = '=== Knowledge Base & Proof ===\n';
+            KB.forEach((f, i) => {
+                output += `${i + 1}. ${f.statement} (${f.derivedFrom})\n`;
+            });
+            return output;
+        }
+
+        // Handle user input and commands
+        function sendMessage() {
+            const input = document.getElementById('user-input').value.trim().toLowerCase();
+            const chatContainer = document.getElementById('chat-container');
+
+            // Add user message to chat
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            userMessage.textContent = document.getElementById('user-input').value.trim();
+            chatContainer.appendChild(userMessage);
+
+            // Process command
+            let response = '';
+            if (input.startsWith('add fact:')) {
+                const fact = input.slice(9).trim();
+                if (fact) {
+                    KB.push({ statement: fact, derivedFrom: 'Given' });
+                    response = `Added fact: ${fact}`;
+                } else {
+                    response = 'Invalid fact. Use: add fact: <statement>';
+                }
+            } else if (input === 'infer') {
+                runInference();
+                response = 'Inference complete.';
+            } else if (input === 'show kb') {
+                response = displayKB();
+            } else if (input === 'clear kb') {
+                KB = [];
+                response = 'Knowledge base cleared.';
+            } else if (input === 'help') {
+                response = `Commands:\n- add fact: <statement> (e.g., add fact: P)\n- infer (run inference)\n- show kb (display knowledge base)\n- clear kb (reset)\n- help (show this)`;
+            } else {
+                response = 'Unknown command. Type "help" for options.';
+            }
+
+            // Add system response to chat
+            const systemMessage = document.createElement('div');
+            systemMessage.className = 'message system';
+            systemMessage.textContent = response;
+            chatContainer.appendChild(systemMessage);
+
+            // Clear input and scroll to bottom
+            document.getElementById('user-input').value = '';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Allow Enter key to send
+        document.getElementById('user-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
